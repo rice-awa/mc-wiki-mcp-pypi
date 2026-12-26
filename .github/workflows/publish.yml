@@ -9,7 +9,7 @@ on:
       dry_run:
         description: "Build only, skip upload to PyPI"
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -56,6 +56,23 @@ jobs:
 
       - name: Check distribution metadata
         run: python -m twine check dist/*
+
+      - name: Smoke test installed wheel (Python 3.12)
+        run: |
+          python -m venv "$RUNNER_TEMP/wiki-smoke-312"
+          "$RUNNER_TEMP/wiki-smoke-312/bin/python" -m pip install dist/*.whl
+          "$RUNNER_TEMP/wiki-smoke-312/bin/python" tests/smoke_installed.py
+
+      - name: Set up minimum supported Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Smoke test installed wheel (Python 3.10)
+        run: |
+          python -m venv "$RUNNER_TEMP/wiki-smoke-310"
+          "$RUNNER_TEMP/wiki-smoke-310/bin/python" -m pip install dist/*.whl
+          "$RUNNER_TEMP/wiki-smoke-310/bin/python" tests/smoke_installed.py
 
       - name: List artifacts
         run: ls -lah dist/
